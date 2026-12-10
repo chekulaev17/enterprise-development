@@ -156,8 +156,7 @@ public sealed class OrderServiceTests
         return new OrderService(
             new OrderRepository(data),
             new CustomerRepository(data),
-            new RestaurantRepository(data),
-            new InMemoryOrderWriteTransaction(data));
+            new RestaurantRepository(data));
     }
 
     private static OrderRequest CreateRequest(Order order)

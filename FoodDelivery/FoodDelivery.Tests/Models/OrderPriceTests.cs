@@ -28,8 +28,7 @@ public sealed class OrderPriceTests
         var service = new DishService(
             new DishRepository(data),
             new CategoryRepository(data),
-            new RestaurantRepository(data),
-            new InMemoryOrderWriteTransaction(data));
+            new RestaurantRepository(data));
 
         var updatedDish = await service.UpdateAsync(
             dish.Id,

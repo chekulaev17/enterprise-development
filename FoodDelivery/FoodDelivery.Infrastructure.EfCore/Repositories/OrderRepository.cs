@@ -87,18 +87,10 @@ public sealed class OrderRepository(FoodDeliveryDbContext context)
     }
 
     /// <inheritdoc/>
-    public async Task DeleteItemAsync(
+    public Task DeleteItemAsync(
         int orderId, int itemId, CancellationToken cancellationToken = default)
     {
-        var item = await Context.OrderItems.FirstOrDefaultAsync(
-            item => item.OrderId == orderId && item.Id == itemId, cancellationToken);
-
-        if (item is null)
-        {
-            return;
-        }
-
-        Context.OrderItems.Remove(item);
-        await Context.SaveChangesAsync(cancellationToken);
+        var items = Context.OrderItems.Where(item => item.OrderId == orderId && item.Id == itemId);
+        return FoodDeliveryDbContext.DeleteAsync(items, cancellationToken);
     }
 }

@@ -47,7 +47,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TRequest>
     }
 
     /// <inheritdoc/>
-    public virtual async Task<TDto> UpdateAsync(int id, TRequest request, CancellationToken cancellationToken = default)
+    public async Task<TDto> UpdateAsync(int id, TRequest request, CancellationToken cancellationToken = default)
     {
         var existing = await Repository.GetByIdAsync(id, cancellationToken)
             ?? throw MissingResource(id);

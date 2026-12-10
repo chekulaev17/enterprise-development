@@ -637,6 +637,7 @@ public class FoodDeliveryData
                 Id = 0,
                 OrderId = id,
                 DishId = dish.Id,
+                RestaurantId = restaurantId,
                 Dish = dish,
                 UnitPrice = dish.Price,
                 Quantity = 1,

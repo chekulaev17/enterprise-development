@@ -23,7 +23,7 @@ public sealed class OrderItemServiceTests
         var dish = data.Dishes.First();
         var repository = new OrderRepository(data);
         var order = CreateOrder(repository, data, dish);
-        var service = new OrderItemService(repository, new DishRepository(data), new InMemoryOrderWriteTransaction(data));
+        var service = new OrderItemService(repository, new DishRepository(data));
         var originalPrice = dish.Price;
 
         var item = await service.CreateAsync(order.Id, new AddOrderItemRequest
@@ -58,7 +58,7 @@ public sealed class OrderItemServiceTests
         var dish = data.Dishes.First();
         var repository = new OrderRepository(data);
         var order = CreateOrder(repository, data, dish);
-        var service = new OrderItemService(repository, new DishRepository(data), new InMemoryOrderWriteTransaction(data));
+        var service = new OrderItemService(repository, new DishRepository(data));
 
         var otherDish = data.Dishes
             .First(item => item.Restaurant.Id != order.Restaurant.Id);
@@ -84,7 +84,7 @@ public sealed class OrderItemServiceTests
         var dish = data.Dishes.First();
         var repository = new OrderRepository(data);
         var order = CreateOrder(repository, data, dish);
-        var service = new OrderItemService(repository, new DishRepository(data), new InMemoryOrderWriteTransaction(data));
+        var service = new OrderItemService(repository, new DishRepository(data));
 
         var request = new AddOrderItemRequest
         {

@@ -111,7 +111,6 @@ public sealed class DishAssociationTests
         return new DishService(
             new DishRepository(data),
             new CategoryRepository(data),
-            new RestaurantRepository(data),
-            new InMemoryOrderWriteTransaction(data));
+            new RestaurantRepository(data));
     }
 }

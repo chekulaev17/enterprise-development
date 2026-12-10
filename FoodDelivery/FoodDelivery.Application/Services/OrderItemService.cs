@@ -10,11 +10,9 @@ namespace FoodDelivery.Application.Services;
 /// </summary>
 /// <param name="repository">Репозиторий заказов</param>
 /// <param name="dishRepository">Репозиторий блюд</param>
-/// <param name="transaction">Транзакция записи связанных данных заказа</param>
 public sealed class OrderItemService(
     IOrderRepository repository,
-    IDishRepository dishRepository,
-    IOrderWriteTransaction transaction) : IOrderItemService
+    IDishRepository dishRepository) : IOrderItemService
 {
     /// <inheritdoc/>
     public async Task<IReadOnlyList<OrderItemDto>> GetAllAsync(int orderId, CancellationToken cancellationToken = default)
@@ -35,13 +33,8 @@ public sealed class OrderItemService(
     }
 
     /// <inheritdoc/>
-    public Task<OrderItemDto> CreateAsync(int orderId, AddOrderItemRequest request, CancellationToken cancellationToken = default)
-    {
-        return transaction.ExecuteAsync(token => AddItemAsync(orderId, request, token), cancellationToken);
-    }
-
-    private async Task<OrderItemDto> AddItemAsync(
-        int orderId, AddOrderItemRequest request, CancellationToken cancellationToken)
+    public async Task<OrderItemDto> CreateAsync(
+        int orderId, AddOrderItemRequest request, CancellationToken cancellationToken = default)
     {
         var order = await repository.GetByIdAsync(orderId, cancellationToken)
             ?? throw MissingOrder(orderId);
@@ -59,8 +52,8 @@ public sealed class OrderItemService(
         var position = await repository.AddItemAsync(orderId, new OrderItem
         {
             Id = 0,
-            OrderId = orderId,
             DishId = dish.Id,
+            RestaurantId = order.Restaurant.Id,
             Dish = dish,
             Quantity = request.Quantity,
             UnitPrice = dish.Price

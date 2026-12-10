@@ -11,23 +11,14 @@ namespace FoodDelivery.Application.Services;
 /// <param name="repository">Репозиторий заказов</param>
 /// <param name="customerRepository">Репозиторий клиентов</param>
 /// <param name="restaurantRepository">Репозиторий ресторанов</param>
-/// <param name="transaction">Транзакция записи связанных данных заказа</param>
 public sealed class OrderService(
     IOrderRepository repository,
     ICustomerRepository customerRepository,
-    IRestaurantRepository restaurantRepository,
-    IOrderWriteTransaction transaction)
+    IRestaurantRepository restaurantRepository)
     : CrudServiceBase<Order, OrderDto, OrderRequest>, IOrderService
 {
     /// <inheritdoc/>
     protected override IRepository<Order> Repository => repository;
-
-    /// <inheritdoc/>
-    public override Task<OrderDto> UpdateAsync(
-        int id, OrderRequest request, CancellationToken cancellationToken = default)
-    {
-        return transaction.ExecuteAsync(token => base.UpdateAsync(id, request, token), cancellationToken);
-    }
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<OrderDto>> GetByCustomerAsync(int customerId, CancellationToken cancellationToken = default)

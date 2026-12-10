@@ -53,7 +53,7 @@ public sealed class RestaurantService(IRestaurantRepository repository)
             Id = id,
             Name = request.Name.Trim(),
             Address = request.Address.Trim(),
-            Rating = request.Rating,
+            Rating = Math.Round(request.Rating, 2, MidpointRounding.AwayFromZero),
             OpeningTime = request.OpeningTime.ToTimeSpan(),
             ClosingTime = request.ClosingTime.ToTimeSpan()
         });

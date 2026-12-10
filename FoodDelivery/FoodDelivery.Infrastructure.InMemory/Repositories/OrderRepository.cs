@@ -84,6 +84,7 @@ public sealed class OrderRepository(FoodDeliveryData data)
                 Id = nextId,
                 OrderId = orderId,
                 DishId = item.Dish.Id,
+                RestaurantId = item.RestaurantId,
                 Dish = item.Dish,
                 Quantity = item.Quantity,
                 UnitPrice = item.UnitPrice

@@ -11,6 +11,9 @@ public sealed class OrderItem
     /// <summary>Идентификатор блюда</summary>
     public int DishId { get; set; }
 
+    /// <summary>Идентификатор ресторана блюда и заказа</summary>
+    public int RestaurantId { get; set; }
+
     /// <summary>
     /// Идентификатор позиции
     /// </summary>

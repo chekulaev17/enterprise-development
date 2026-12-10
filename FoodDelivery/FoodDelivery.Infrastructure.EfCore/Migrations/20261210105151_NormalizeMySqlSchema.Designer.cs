@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FoodDelivery.Infrastructure.EfCore.Migrations
 {
     [DbContext(typeof(FoodDeliveryDbContext))]
-    [Migration("20261121123326_PreserveRestaurantRating")]
-    partial class PreserveRestaurantRating
+    [Migration("20261210105151_NormalizeMySqlSchema")]
+    partial class NormalizeMySqlSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,12 +26,14 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
 
                     b.HasKey("Id");
 
@@ -94,31 +96,37 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
                     b.Property<string>("DeliveryAddress")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("delivery_address");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("first_name");
 
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("last_name");
 
                     b.Property<string>("Patronymic")
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("patronymic");
 
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("varchar(30)");
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("phone");
 
                     b.HasKey("Id");
 
@@ -266,31 +274,40 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
                     b.Property<int>("CategoryId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("category_id");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("price");
 
                     b.Property<int>("RestaurantId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("restaurant_id");
 
                     b.Property<int>("Weight")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("weight");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("RestaurantId");
+
+                    b.HasIndex("Id", "RestaurantId")
+                        .IsUnique();
 
                     b.ToTable("dishes", (string)null);
 
@@ -571,25 +588,33 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
 
                     b.Property<int>("CustomerId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("customer_id");
 
                     b.Property<DateTime?>("DeliveredAt")
-                        .HasColumnType("datetime(6)");
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("delivered_at");
 
                     b.Property<int>("RestaurantId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("restaurant_id");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("RestaurantId");
+
+                    b.HasIndex("Id", "RestaurantId")
+                        .IsUnique();
 
                     b.ToTable("orders", (string)null);
 
@@ -920,26 +945,35 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
                     b.Property<int>("DishId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("dish_id");
 
                     b.Property<int>("OrderId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("order_id");
 
                     b.Property<int>("Quantity")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("quantity");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("int")
+                        .HasColumnName("restaurant_id");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("unit_price");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DishId");
+                    b.HasIndex("DishId", "RestaurantId");
 
-                    b.HasIndex("OrderId");
+                    b.HasIndex("OrderId", "RestaurantId");
 
                     b.ToTable("order_items", (string)null);
 
@@ -950,6 +984,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 10,
                             OrderId = 1,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 450m
                         },
                         new
@@ -958,6 +993,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 11,
                             OrderId = 1,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 400m
                         },
                         new
@@ -966,6 +1002,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 12,
                             OrderId = 2,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 350m
                         },
                         new
@@ -974,6 +1011,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 10,
                             OrderId = 3,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 450m
                         },
                         new
@@ -982,6 +1020,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 11,
                             OrderId = 4,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 400m
                         },
                         new
@@ -990,6 +1029,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 12,
                             OrderId = 4,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 350m
                         },
                         new
@@ -998,6 +1038,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 10,
                             OrderId = 5,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 450m
                         },
                         new
@@ -1006,6 +1047,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 12,
                             OrderId = 5,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 350m
                         },
                         new
@@ -1014,6 +1056,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 11,
                             OrderId = 6,
                             Quantity = 1,
+                            RestaurantId = 1,
                             UnitPrice = 400m
                         },
                         new
@@ -1022,6 +1065,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 22,
                             OrderId = 7,
                             Quantity = 1,
+                            RestaurantId = 2,
                             UnitPrice = 150m
                         },
                         new
@@ -1030,6 +1074,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 23,
                             OrderId = 8,
                             Quantity = 1,
+                            RestaurantId = 2,
                             UnitPrice = 120m
                         },
                         new
@@ -1038,6 +1083,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 24,
                             OrderId = 8,
                             Quantity = 1,
+                            RestaurantId = 2,
                             UnitPrice = 180m
                         },
                         new
@@ -1046,6 +1092,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 24,
                             OrderId = 9,
                             Quantity = 1,
+                            RestaurantId = 2,
                             UnitPrice = 180m
                         },
                         new
@@ -1054,6 +1101,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 22,
                             OrderId = 10,
                             Quantity = 1,
+                            RestaurantId = 2,
                             UnitPrice = 150m
                         },
                         new
@@ -1062,6 +1110,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 23,
                             OrderId = 10,
                             Quantity = 1,
+                            RestaurantId = 2,
                             UnitPrice = 120m
                         },
                         new
@@ -1070,6 +1119,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 24,
                             OrderId = 11,
                             Quantity = 1,
+                            RestaurantId = 2,
                             UnitPrice = 180m
                         },
                         new
@@ -1078,6 +1128,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 13,
                             OrderId = 12,
                             Quantity = 1,
+                            RestaurantId = 3,
                             UnitPrice = 350m
                         },
                         new
@@ -1086,6 +1137,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 14,
                             OrderId = 13,
                             Quantity = 1,
+                            RestaurantId = 3,
                             UnitPrice = 420m
                         },
                         new
@@ -1094,6 +1146,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 15,
                             OrderId = 13,
                             Quantity = 1,
+                            RestaurantId = 3,
                             UnitPrice = 650m
                         },
                         new
@@ -1102,6 +1155,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 15,
                             OrderId = 14,
                             Quantity = 1,
+                            RestaurantId = 3,
                             UnitPrice = 650m
                         },
                         new
@@ -1110,6 +1164,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 13,
                             OrderId = 15,
                             Quantity = 1,
+                            RestaurantId = 3,
                             UnitPrice = 350m
                         },
                         new
@@ -1118,6 +1173,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 14,
                             OrderId = 15,
                             Quantity = 1,
+                            RestaurantId = 3,
                             UnitPrice = 420m
                         },
                         new
@@ -1126,6 +1182,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 15,
                             OrderId = 16,
                             Quantity = 1,
+                            RestaurantId = 3,
                             UnitPrice = 650m
                         },
                         new
@@ -1134,6 +1191,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 1,
                             OrderId = 17,
                             Quantity = 1,
+                            RestaurantId = 4,
                             UnitPrice = 650m
                         },
                         new
@@ -1142,6 +1200,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 2,
                             OrderId = 18,
                             Quantity = 1,
+                            RestaurantId = 4,
                             UnitPrice = 750m
                         },
                         new
@@ -1150,6 +1209,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 3,
                             OrderId = 18,
                             Quantity = 1,
+                            RestaurantId = 4,
                             UnitPrice = 800m
                         },
                         new
@@ -1158,6 +1218,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 3,
                             OrderId = 19,
                             Quantity = 1,
+                            RestaurantId = 4,
                             UnitPrice = 800m
                         },
                         new
@@ -1166,6 +1227,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 1,
                             OrderId = 20,
                             Quantity = 1,
+                            RestaurantId = 4,
                             UnitPrice = 650m
                         },
                         new
@@ -1174,6 +1236,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 2,
                             OrderId = 20,
                             Quantity = 1,
+                            RestaurantId = 4,
                             UnitPrice = 750m
                         },
                         new
@@ -1182,6 +1245,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 7,
                             OrderId = 21,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 650m
                         },
                         new
@@ -1190,6 +1254,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 8,
                             OrderId = 22,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 600m
                         },
                         new
@@ -1198,6 +1263,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 9,
                             OrderId = 22,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 700m
                         },
                         new
@@ -1206,6 +1272,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 9,
                             OrderId = 23,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 700m
                         },
                         new
@@ -1214,6 +1281,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 7,
                             OrderId = 24,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 650m
                         },
                         new
@@ -1222,6 +1290,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 8,
                             OrderId = 24,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 600m
                         },
                         new
@@ -1230,6 +1299,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 9,
                             OrderId = 25,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 700m
                         },
                         new
@@ -1238,6 +1308,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 4,
                             OrderId = 26,
                             Quantity = 1,
+                            RestaurantId = 6,
                             UnitPrice = 500m
                         },
                         new
@@ -1246,6 +1317,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 5,
                             OrderId = 27,
                             Quantity = 1,
+                            RestaurantId = 6,
                             UnitPrice = 550m
                         },
                         new
@@ -1254,6 +1326,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 6,
                             OrderId = 27,
                             Quantity = 1,
+                            RestaurantId = 6,
                             UnitPrice = 700m
                         },
                         new
@@ -1262,6 +1335,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 6,
                             OrderId = 28,
                             Quantity = 1,
+                            RestaurantId = 6,
                             UnitPrice = 700m
                         },
                         new
@@ -1270,6 +1344,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 4,
                             OrderId = 29,
                             Quantity = 1,
+                            RestaurantId = 6,
                             UnitPrice = 500m
                         },
                         new
@@ -1278,6 +1353,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 5,
                             OrderId = 29,
                             Quantity = 1,
+                            RestaurantId = 6,
                             UnitPrice = 550m
                         },
                         new
@@ -1286,6 +1362,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 25,
                             OrderId = 30,
                             Quantity = 1,
+                            RestaurantId = 7,
                             UnitPrice = 350m
                         },
                         new
@@ -1294,6 +1371,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 26,
                             OrderId = 31,
                             Quantity = 1,
+                            RestaurantId = 7,
                             UnitPrice = 400m
                         },
                         new
@@ -1302,6 +1380,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 27,
                             OrderId = 31,
                             Quantity = 1,
+                            RestaurantId = 7,
                             UnitPrice = 300m
                         },
                         new
@@ -1310,6 +1389,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 19,
                             OrderId = 32,
                             Quantity = 1,
+                            RestaurantId = 8,
                             UnitPrice = 350m
                         },
                         new
@@ -1318,6 +1398,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 20,
                             OrderId = 32,
                             Quantity = 1,
+                            RestaurantId = 8,
                             UnitPrice = 400m
                         },
                         new
@@ -1326,6 +1407,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 21,
                             OrderId = 33,
                             Quantity = 1,
+                            RestaurantId = 8,
                             UnitPrice = 450m
                         },
                         new
@@ -1334,6 +1416,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 16,
                             OrderId = 34,
                             Quantity = 1,
+                            RestaurantId = 9,
                             UnitPrice = 600m
                         },
                         new
@@ -1342,6 +1425,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 17,
                             OrderId = 34,
                             Quantity = 1,
+                            RestaurantId = 9,
                             UnitPrice = 650m
                         },
                         new
@@ -1350,6 +1434,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 18,
                             OrderId = 35,
                             Quantity = 1,
+                            RestaurantId = 9,
                             UnitPrice = 620m
                         },
                         new
@@ -1358,6 +1443,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 28,
                             OrderId = 36,
                             Quantity = 1,
+                            RestaurantId = 10,
                             UnitPrice = 350m
                         },
                         new
@@ -1366,6 +1452,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 29,
                             OrderId = 37,
                             Quantity = 1,
+                            RestaurantId = 10,
                             UnitPrice = 250m
                         },
                         new
@@ -1374,6 +1461,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 30,
                             OrderId = 37,
                             Quantity = 1,
+                            RestaurantId = 10,
                             UnitPrice = 300m
                         },
                         new
@@ -1382,6 +1470,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 2,
                             OrderId = 38,
                             Quantity = 1,
+                            RestaurantId = 4,
                             UnitPrice = 750m
                         },
                         new
@@ -1390,6 +1479,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 8,
                             OrderId = 39,
                             Quantity = 1,
+                            RestaurantId = 5,
                             UnitPrice = 600m
                         },
                         new
@@ -1398,6 +1488,7 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                             DishId = 5,
                             OrderId = 40,
                             Quantity = 1,
+                            RestaurantId = 6,
                             UnitPrice = 550m
                         });
                 });
@@ -1406,27 +1497,33 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("address");
 
                     b.Property<TimeSpan>("ClosingTime")
-                        .HasColumnType("time(6)");
+                        .HasColumnType("time(6)")
+                        .HasColumnName("closing_time");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
 
                     b.Property<TimeSpan>("OpeningTime")
-                        .HasColumnType("time(6)");
+                        .HasColumnType("time(6)")
+                        .HasColumnName("opening_time");
 
                     b.Property<decimal>("Rating")
-                        .HasPrecision(30, 28)
-                        .HasColumnType("decimal(30,28)");
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)")
+                        .HasColumnName("rating");
 
                     b.HasKey("Id");
 

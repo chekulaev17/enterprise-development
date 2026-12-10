@@ -1,9 +1,8 @@
 ﻿using System.Text.Json;
 using FoodDelivery.Application.Exceptions;
+using FoodDelivery.Domain.Repositories;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MySql.Data.MySqlClient;
 
 namespace FoodDelivery.Api.ErrorHandling;
 
@@ -30,14 +29,7 @@ public sealed class ApiExceptionHandler(
             ResourceNotFoundException => (
                 StatusCodes.Status404NotFound,
                 "Ресурс не найден"),
-            MySqlException { Number: 1205 or 1213 } or
-            DbUpdateException { InnerException: MySqlException { Number: 1205 or 1213 } } => (
-                StatusCodes.Status409Conflict,
-                "Данные изменяются другим запросом"),
-            DbUpdateException { InnerException: MySqlException { Number: 1451 or 1452 } } => (
-                StatusCodes.Status409Conflict,
-                "Операция нарушает связь между сущностями"),
-            ResourceConflictException => (
+            ResourceConflictException or StorageConflictException => (
                 StatusCodes.Status409Conflict,
                 "Конфликт данных"),
             InvalidReferenceException => (
@@ -70,8 +62,8 @@ public sealed class ApiExceptionHandler(
         {
             Status = statusCode,
             Title = title,
-            Detail = exception is DbUpdateException or MySqlException || statusCode == StatusCodes.Status500InternalServerError
-                ? null
+            Detail = statusCode == StatusCodes.Status500InternalServerError
+                ? "Не удалось выполнить запрос. Повторите попытку позже."
                 : exception.Message,
             Instance = httpContext.Request.Path.Value
         };

@@ -47,7 +47,7 @@ public abstract class CrudControllerBase<TDto, TRequest>(
     /// Возвращает ресурс по идентификатору
     /// </summary>
     /// <param name="id">Идентификатор ресурса</param>
-    /// <returns>Найденный ресурс или сообщение об отсутствии</returns>
+    /// <returns>Найденный ресурс</returns>
     /// <param name="cancellationToken">Токен отмены запроса</param>
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -93,7 +93,7 @@ public abstract class CrudControllerBase<TDto, TRequest>(
     /// </summary>
     /// <param name="id">Идентификатор ресурса</param>
     /// <param name="request">Новые данные ресурса</param>
-    /// <returns>Изменённый ресурс или сообщение об отсутствии</returns>
+    /// <returns>Изменённый ресурс</returns>
     /// <param name="cancellationToken">Токен отмены запроса</param>
     [EndpointSummary("Изменяет ресурс")]
     [HttpPut("{id:int}")]

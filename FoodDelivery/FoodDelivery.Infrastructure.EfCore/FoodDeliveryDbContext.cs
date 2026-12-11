@@ -32,44 +32,40 @@ public sealed class FoodDeliveryDbContext(DbContextOptions<FoodDeliveryDbContext
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     /// <inheritdoc/>
-    public override async Task<int> SaveChangesAsync(
+    public override Task<int> SaveChangesAsync(
         bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is MySqlException mysql && IsConflict(mysql))
-        {
-            throw Conflict(mysql, exception);
-        }
+        return ExecuteWriteAsync(() => base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken));
     }
 
-    internal static async Task DeleteAsync<TEntity>(IQueryable<TEntity> entities, CancellationToken cancellationToken)
-        where TEntity : class
+    internal static async Task<int> ExecuteWriteAsync(Func<Task<int>> write)
     {
         try
         {
-            await entities.ExecuteDeleteAsync(cancellationToken);
+            return await write();
         }
-        catch (MySqlException exception) when (IsConflict(exception))
+        catch (DbUpdateConcurrencyException exception)
         {
-            throw Conflict(exception, exception);
+            throw new StorageConflictException("Ресурс был изменён или удалён другим запросом.", exception);
+        }
+        catch (Exception exception) when (GetMySqlError(exception) is 1205 or 1213 or 1451 or 1452)
+        {
+            var message = GetMySqlError(exception) is 1205 or 1213
+                ? "Данные изменяются другим запросом. Повторите операцию."
+                : "Операция нарушает связь между сущностями.";
+
+            throw new StorageConflictException(message, exception);
         }
     }
 
-    private static bool IsConflict(MySqlException exception)
+    private static int? GetMySqlError(Exception exception)
     {
-        return exception.Number is 1205 or 1213 or 1451 or 1452;
-    }
-
-    private static StorageConflictException Conflict(MySqlException exception, Exception cause)
-    {
-        var message = exception.Number is 1205 or 1213
-            ? "Данные изменяются другим запросом. Повторите операцию."
-            : "Операция нарушает связь между сущностями.";
-
-        return new StorageConflictException(message, cause);
+        return exception switch
+        {
+            MySqlException mysql => mysql.Number,
+            DbUpdateException { InnerException: MySqlException mysql } => mysql.Number,
+            _ => null
+        };
     }
 
     /// <inheritdoc/>
@@ -119,7 +115,8 @@ public sealed class FoodDeliveryDbContext(DbContextOptions<FoodDeliveryDbContext
             entity.Property(dish => dish.CategoryId).HasColumnName("category_id");
             entity.Property(dish => dish.RestaurantId).HasColumnName("restaurant_id");
 
-            entity.HasIndex(dish => new { dish.Id, dish.RestaurantId }).IsUnique();
+            entity.HasAlternateKey(dish => new { dish.Id, dish.RestaurantId })
+                .HasName("IX_dishes_id_restaurant_id");
 
             entity.HasOne(dish => dish.Category)
                 .WithMany()
@@ -151,7 +148,8 @@ public sealed class FoodDeliveryDbContext(DbContextOptions<FoodDeliveryDbContext
             entity.Property(order => order.CustomerId).HasColumnName("customer_id");
             entity.Property(order => order.RestaurantId).HasColumnName("restaurant_id");
 
-            entity.HasIndex(order => new { order.Id, order.RestaurantId }).IsUnique();
+            entity.HasAlternateKey(order => new { order.Id, order.RestaurantId })
+                .HasName("IX_orders_id_restaurant_id");
 
             entity.HasOne(order => order.Customer)
                 .WithMany()
@@ -165,7 +163,9 @@ public sealed class FoodDeliveryDbContext(DbContextOptions<FoodDeliveryDbContext
 
             entity.HasMany(order => order.Items)
                 .WithOne()
-                .HasForeignKey(item => item.OrderId)
+                .HasForeignKey(item => new { item.OrderId, item.RestaurantId })
+                .HasPrincipalKey(order => new { order.Id, order.RestaurantId })
+                .HasConstraintName("fk_order_items_order_restaurant")
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasData(data.Orders.Select(order => new
@@ -188,13 +188,11 @@ public sealed class FoodDeliveryDbContext(DbContextOptions<FoodDeliveryDbContext
             entity.Property(item => item.RestaurantId).HasColumnName("restaurant_id");
             entity.Property(item => item.Quantity).HasColumnName("quantity");
 
-            // Индексы нужны для составных внешних ключей из NormalizeMySqlSchema.
-            entity.HasIndex(item => new { item.OrderId, item.RestaurantId });
-            entity.HasIndex(item => new { item.DishId, item.RestaurantId });
-
             entity.HasOne(item => item.Dish)
                 .WithMany()
-                .HasForeignKey(item => item.DishId)
+                .HasForeignKey(item => new { item.DishId, item.RestaurantId })
+                .HasPrincipalKey(dish => new { dish.Id, dish.RestaurantId })
+                .HasConstraintName("fk_order_items_dish_restaurant")
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasData(data.Orders.SelectMany(order => order.Items).Select(item => new

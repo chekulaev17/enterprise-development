@@ -299,12 +299,12 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Id", "RestaurantId")
+                        .HasName("IX_dishes_id_restaurant_id");
+
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("RestaurantId");
-
-                    b.HasIndex("Id", "RestaurantId")
-                        .IsUnique();
 
                     b.ToTable("dishes", (string)null);
 
@@ -606,12 +606,12 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Id", "RestaurantId")
+                        .HasName("IX_orders_id_restaurant_id");
+
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("RestaurantId");
-
-                    b.HasIndex("Id", "RestaurantId")
-                        .IsUnique();
 
                     b.ToTable("orders", (string)null);
 
@@ -1661,15 +1661,19 @@ namespace FoodDelivery.Infrastructure.EfCore.Migrations
                 {
                     b.HasOne("FoodDelivery.Domain.Models.Dish", "Dish")
                         .WithMany()
-                        .HasForeignKey("DishId")
+                        .HasForeignKey("DishId", "RestaurantId")
+                        .HasPrincipalKey("Id", "RestaurantId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_order_items_dish_restaurant");
 
                     b.HasOne("FoodDelivery.Domain.Models.Order", null)
                         .WithMany("Items")
-                        .HasForeignKey("OrderId")
+                        .HasForeignKey("OrderId", "RestaurantId")
+                        .HasPrincipalKey("Id", "RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_order_items_order_restaurant");
 
                     b.Navigation("Dish");
                 });

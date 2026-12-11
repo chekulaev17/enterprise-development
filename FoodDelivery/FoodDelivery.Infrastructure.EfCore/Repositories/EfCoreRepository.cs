@@ -41,7 +41,7 @@ public abstract class EfCoreRepository<TEntity>(FoodDeliveryDbContext context)
     }
 
     /// <inheritdoc/>
-    public async Task<bool> UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
+    public virtual async Task<bool> UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         var existing = await Context.Set<TEntity>().FindAsync([entity.Id], cancellationToken);
         if (existing is null)
@@ -57,6 +57,7 @@ public abstract class EfCoreRepository<TEntity>(FoodDeliveryDbContext context)
     /// <inheritdoc/>
     public Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        return FoodDeliveryDbContext.DeleteAsync(Context.Set<TEntity>().Where(entity => entity.Id == id), cancellationToken);
+        var entities = Context.Set<TEntity>().Where(entity => entity.Id == id);
+        return FoodDeliveryDbContext.ExecuteWriteAsync(() => entities.ExecuteDeleteAsync(cancellationToken));
     }
 }

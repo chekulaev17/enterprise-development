@@ -16,6 +16,21 @@ public sealed class OrderRepository(FoodDeliveryDbContext context)
         .Include(order => order.Items);
 
     /// <inheritdoc/>
+    public override async Task<bool> UpdateAsync(Order entity, CancellationToken cancellationToken = default)
+    {
+        var query = Context.Orders.Where(order => order.Id == entity.Id);
+        var count = await FoodDeliveryDbContext.ExecuteWriteAsync(() => query.ExecuteUpdateAsync(
+            setters => setters
+                .SetProperty(order => order.CreatedAt, entity.CreatedAt)
+                .SetProperty(order => order.DeliveredAt, entity.DeliveredAt)
+                .SetProperty(order => order.CustomerId, entity.CustomerId)
+                .SetProperty(order => order.RestaurantId, entity.RestaurantId),
+            cancellationToken));
+
+        return count > 0;
+    }
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<Order>> GetByCustomerAsync(
         int customerId, CancellationToken cancellationToken = default)
     {
@@ -91,6 +106,6 @@ public sealed class OrderRepository(FoodDeliveryDbContext context)
         int orderId, int itemId, CancellationToken cancellationToken = default)
     {
         var items = Context.OrderItems.Where(item => item.OrderId == orderId && item.Id == itemId);
-        return FoodDeliveryDbContext.DeleteAsync(items, cancellationToken);
+        return FoodDeliveryDbContext.ExecuteWriteAsync(() => items.ExecuteDeleteAsync(cancellationToken));
     }
 }

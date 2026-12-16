@@ -1,4 +1,5 @@
-﻿using FoodDelivery.Api.ErrorHandling;
+﻿using Confluent.Kafka;
+using FoodDelivery.Api.ErrorHandling;
 using FoodDelivery.Application.Contracts.Analytics;
 using FoodDelivery.Application.Contracts.Categories;
 using FoodDelivery.Application.Contracts.Common;
@@ -10,6 +11,7 @@ using FoodDelivery.Application.Services;
 using FoodDelivery.Domain.Repositories;
 using FoodDelivery.Infrastructure.EfCore;
 using FoodDelivery.Infrastructure.EfCore.Repositories;
+using FoodDelivery.Infrastructure.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -41,6 +43,22 @@ builder.Services.AddScoped<IDishService, DishService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IOrderItemService, OrderItemService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+
+if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("kafka")))
+{
+    builder.AddKafkaConsumer<int, OrderRequest>("kafka",
+        settings =>
+        {
+            settings.Config.GroupId = builder.Configuration["Kafka:ConsumerGroup"]
+                ?? throw new InvalidOperationException("Не задана группа потребителей Kafka.");
+            settings.Config.AutoOffsetReset = AutoOffsetReset.Earliest;
+            settings.Config.EnableAutoOffsetStore = false;
+            settings.Config.ReconnectBackoffMs = 1000;
+            settings.Config.ReconnectBackoffMaxMs = 10000;
+        },
+        consumerBuilder => consumerBuilder.SetValueDeserializer(new OrderRequestDeserializer()));
+    builder.Services.AddHostedService<FoodDeliveryKafkaConsumer>();
+}
 
 var app = builder.Build();
 

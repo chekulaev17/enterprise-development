@@ -10,9 +10,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Kafka" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.MySql" Version="13.6.5" />
     <PackageReference Include="MySqlConnector" Version="2.6.1" />
     <ProjectReference Include="..\..\FoodDelivery.Api\FoodDelivery.Api.csproj" />
+    <ProjectReference Include="..\..\FoodDelivery.Generator.Kafka\FoodDelivery.Generator.Kafka.csproj" />
   </ItemGroup>
 
 </Project>
